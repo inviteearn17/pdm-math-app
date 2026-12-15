@@ -14,23 +14,24 @@ if 'history_data' not in st.session_state:
         {"Market": "Sample", "Open_Patti": "379", "Jodi": "98", "Close_Patti": "468"}
     ]
 
+# सुरक्षित टपल (Tuple) फॉर्मेट ताकि कॉपी-पेस्ट में कोई अंक गायब न हो
 PDM_TABLE = {
-    0: {"M":, "P":, "D": [2, 8, 7, 3]},
-    1: {"M":, "P":, "D": [3, 9, 8, 4]},
-    2: {"M":, "P":, "D": [4, 0, 9, 5]},
-    3: {"M":, "P":, "D": [5, 1, 0, 6]},
-    4: {"M":, "P":, "D": [6, 2, 1, 7]},
-    5: {"M":, "P":, "D": [7, 3, 2, 8]},
-    6: {"M":, "P":, "D": [8, 4, 3, 9]},
-    7: {"M":, "P":, "D": [9, 5, 4, 0]},
-    8: {"M":, "P":, "D": [0, 6, 5, 1]},
-    9: {"M":, "P":, "D": [1, 7, 6, 2]},
+    0: {"M": (0, 5), "P": (1, 9, 6, 4), "D": (2, 8, 7, 3)},
+    1: {"M": (1, 6), "P": (2, 0, 7, 5), "D": (3, 9, 8, 4)},
+    2: {"M": (2, 7), "P": (3, 1, 8, 6), "D": (4, 0, 9, 5)},
+    3: {"M": (3, 8), "P": (4, 2, 9, 7), "D": (5, 1, 0, 6)},
+    4: {"M": (4, 9), "P": (5, 3, 0, 8), "D": (6, 2, 1, 7)},
+    5: {"M": (5, 0), "P": (6, 4, 1, 9), "D": (7, 3, 2, 8)},
+    6: {"M": (6, 1), "P": (7, 5, 2, 0), "D": (8, 4, 3, 9)},
+    7: {"M": (7, 2), "P": (8, 6, 3, 1), "D": (9, 5, 4, 0)},
+    8: {"M": (8, 3), "P": (9, 7, 4, 2), "D": (0, 6, 5, 1)},
+    9: {"M": (9, 4), "P": (0, 8, 5, 3), "D": (1, 7, 6, 2)},
 }
 
 @st.cache_data
 def generate_all_220_pattis():
     pattis = []
-    digits_order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
+    digits_order = (1, 2, 3, 4, 5, 6, 7, 8, 9, 0)
     for comb in itertools.combinations(digits_order, 3):
         ank = sum(comb) % 10
         pattis.append({"Patti": "".join(map(str, comb)), "Ank": ank, "Type": "Single", "Digits": list(comb)})
@@ -77,9 +78,9 @@ with tab1:
     
     mapping = PDM_TABLE[base_digit]
     col1, col2, col3 = st.columns(3)
-    col1.metric("M समूह (मुख्य + कट - 20%)", f"{mapping['M']}")
-    col2.metric("P समूह (पास के अंक - 40%)", f"{mapping['P']}")
-    col3.metric("D समूह (दूर के अंक - 40%)", f"{mapping['D']}")
+    col1.metric("M समूह (मुख्य + कट - 20%)", f"{list(mapping['M'])}")
+    col2.metric("P समूह (पास के अंक - 40%)", f"{list(mapping['P'])}")
+    col3.metric("D समूह (दूर के अंक - 40%)", f"{list(mapping['D'])}")
 
     st.subheader("1. 100 जोड़ियों का 9-ग्रिड विभाजन")
     rule_choice = st.selectbox(
