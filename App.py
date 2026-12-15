@@ -3,10 +3,8 @@ import pandas as pd
 import itertools
 from collections import Counter
 
-# पेज सेटअप और मोबाइल PWA फ्रेंडली लेआउट
 st.set_page_config(page_title="P-D-M Math & Data Engine", layout="wide")
 
-# सुरक्षा कवच: डेटा को सेशन में सुरक्षित रखना ताकि पेज रिफ्रेश पर डेटा न उड़े
 if 'history_data' not in st.session_state:
     st.session_state.history_data = [
         {"Market": "Sample", "Open_Patti": "349", "Jodi": "68", "Close_Patti": "279"},
@@ -16,7 +14,6 @@ if 'history_data' not in st.session_state:
         {"Market": "Sample", "Open_Patti": "379", "Jodi": "98", "Close_Patti": "468"}
     ]
 
-# आपके नियम के अनुसार 0 से 9 तक का सटीक M, P, D चार्ट (दूसरी तस्वीर से)
 PDM_TABLE = {
     0: {"M":, "P":, "D": [2, 8, 7, 3]},
     1: {"M":, "P":, "D": [3, 9, 8, 4]},
@@ -30,16 +27,13 @@ PDM_TABLE = {
     9: {"M":, "P":, "D": [1, 7, 6, 2]},
 }
 
-# सभी 220 पत्तियों का मास्टर डेटाबेस तैयार करना (Self-Generating)
 @st.cache_data
 def generate_all_220_pattis():
     pattis = []
-    # 120 Single Pattis (1 से 0 तक के मानक क्रम में)
     digits_order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
     for comb in itertools.combinations(digits_order, 3):
         ank = sum(comb) % 10
         pattis.append({"Patti": "".join(map(str, comb)), "Ank": ank, "Type": "Single", "Digits": list(comb)})
-    # 90 Double Pattis
     for d1 in digits_order:
         for d2 in digits_order:
             if d1 != d2:
@@ -48,7 +42,6 @@ def generate_all_220_pattis():
                 if not any(p["Patti"] == p_str for p in pattis):
                     ank = sum(comb) % 10
                     pattis.append({"Patti": p_str, "Ank": ank, "Type": "Double", "Digits": comb})
-    # 10 Triple Pattis
     for d in digits_order:
         comb = [d, d, d]
         ank = sum(comb) % 10
@@ -72,16 +65,12 @@ def get_patti_dna(base_digit, digits_list):
 st.title("🧮 P-D-M गणितीय और डेटा विश्लेषण इंजन")
 st.caption("नोट: यह एक विशुद्ध गणितीय और सांख्यिकीय मॉडल है। परिणाम केवल पैटर्न विश्लेषण के लिए हैं।")
 
-# 3 मुख्य भागों के लिए टैब्स
 tab1, tab2, tab3 = st.tabs([
     "भाग 1: मास्टर P-D-M नियम", 
     "भाग 2: लाइव डेटा व 2-स्टेज विश्लेषण", 
     "भाग 3: VIP फाइनल मिलान (Intersection)"
 ])
 
-# ==========================================
-# भाग 1: मास्टर P-D-M नियम इंजन
-# ==========================================
 with tab1:
     st.header("भाग 1: आधार अंक से सिंगल, जोड़ी और पत्ती DNA")
     base_digit = st.selectbox("आधार अंक (Reference Digit) चुनें:", list(range(10)), index=0)
@@ -114,9 +103,6 @@ with tab1:
     st.write(f"अंक **{selected_ank}** और DNA **{selected_dna}** की चुनिंदा पत्तियां ({len(filtered_pattis)}):")
     st.dataframe(filtered_pattis[["Patti", "Type", "DNA"]], use_container_width=True)
 
-# ==========================================
-# भाग 2: लाइव डेटा और टू-स्टेज रिकैलिब्रेशन
-# ==========================================
 with tab2:
     st.header("भाग 2: लाइव मार्केट डेटा और टू-स्टेज संभावना (%)")
     
@@ -131,7 +117,6 @@ with tab2:
             
             if submitted:
                 try:
-                    # बग-फ्री डेटा वैलिडेशन
                     if len(o_patti) == 3 and o_patti.isdigit() and len(jodi_val) == 2 and jodi_val.isdigit():
                         st.session_state.history_data.append({
                             "Market": m_name, "Open_Patti": o_patti, 
@@ -146,13 +131,11 @@ with tab2:
     df_hist = pd.DataFrame(st.session_state.history_data)
     st.dataframe(df_hist.tail(10), use_container_width=True)
 
-    # टू-स्टेज लाइव स्विच
     stage = st.radio(
         "वर्तमान स्थिति चुनें:",
         ["स्टेज-A: ओपन आने से पहले (Open + Jodi + Sangam)", "स्टेज-B: ओपन आने के बाद (केवल Close पर फोकस)"]
     )
 
-    # ऐतिहासिक डेटा से अंकों की आवृत्ति (Frequency %) निकालना
     all_open_digits = [int(j[0]) for j in df_hist["Jodi"] if len(j) == 2]
     all_close_digits = [int(j[1]) for j in df_hist["Jodi"] if len(j) == 2]
 
@@ -160,7 +143,6 @@ with tab2:
         st.subheader("📊 स्टेज-A: ओपन अंक और जोड़ी संभावना (%)")
         counts = Counter(all_open_digits)
         total = max(len(all_open_digits), 1)
-        # जो अंक कम आए हैं (Mean Reversion) और जो ट्रेंड में हैं उनका संतुलित स्कोर
         open_probs = {d: round(((counts.get(d, 0) + 1) / (total + 10)) * 100, 1) for d in range(10)}
         prob_df = pd.DataFrame(list(open_probs.items()), columns=["Open_Ank", "Data_Score_%"]).sort_values(by="Data_Score_%", ascending=False)
         st.dataframe(prob_df, use_container_width=True)
@@ -168,7 +150,7 @@ with tab2:
     else:
         st.subheader("🎯 स्टेज-B: ओपन आने के बाद केवल क्लोज अंक और पत्ती संभावना (%)")
         arrived_open = st.number_input("आया हुआ ओपन अंक दर्ज करें (0-9):", min_value=0, max_value=9, value=6)
-        st.info(f"ओपन अंक **{arrived_open}** लॉक हो गया है। अब 90% पुराने संगम हटाकर केवल क्लोज की गणना की जा रही है:")
+        st.info(f"ओपन अंक **{arrived_open}** लॉक हो गया है। अब केवल क्लोज की गणना की जा रही है:")
         
         c_counts = Counter(all_close_digits)
         c_total = max(len(all_close_digits), 1)
@@ -177,16 +159,11 @@ with tab2:
         st.dataframe(c_prob_df, use_container_width=True)
         st.session_state.top_data_digits = c_prob_df.head(4)["Close_Ank"].tolist()
 
-# ==========================================
-# भाग 3: VIP फाइनल मिलान (Intersection)
-# ==========================================
 with tab3:
     st.header("भाग 3: VIP फाइनल मिलान (भाग 1 ∩ भाग 2)")
     st.write("यह इंजन भाग-1 के P-D-M नियमों और भाग-2 के लाइव डेटा स्कोर का **कॉमन मिलान (Intersection)** निकालता है:")
 
-    # भाग 1 से मजबूत समूह (P और D के चुनिंदा अंक)
     part1_strong = set(PDM_TABLE[base_digit]["P"] + PDM_TABLE[base_digit]["M"])
-    # भाग 2 से टॉप डेटा अंक
     part2_strong = set(st.session_state.get("top_data_digits", [1, 4, 6, 9]))
 
     vip_digits = sorted(list(part1_strong.intersection(part2_strong)))
@@ -206,3 +183,4 @@ with tab3:
         vip_jodis = [j for j in jodi_list if int(j[0]) in vip_digits or int(j[1]) in vip_digits]
         st.write(", ".join(vip_jodis) if vip_jodis else "इस नियम में कोई सीधा मिलान नहीं।")
     else:
+        st.warning("वर्तमान फिल्टर में भाग 1 और भाग 2 के बीच कोई सीधा कॉमन अंक नहीं मिला। भाग 1 में नियम बदलकर देखें।")
